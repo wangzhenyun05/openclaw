@@ -111,6 +111,19 @@ export function renderApp(state: AppViewState) {
   const showThinking = state.onboarding ? false : state.settings.chatShowThinking;
   const assistantAvatarUrl = resolveAssistantAvatarUrl(state);
   const chatAvatarUrl = state.chatAvatarUrl ?? assistantAvatarUrl ?? null;
+  const assistantBadgeSource = (state.assistantAvatar ?? state.assistantName ?? "A").trim();
+  const assistantBadgeChars = Array.from(assistantBadgeSource);
+  const assistantBadgeGlyph = assistantBadgeChars[0] ?? "A";
+  const handleBrandAvatarLoad = (event: Event) => {
+    const img = event.currentTarget as HTMLImageElement | null;
+    img?.closest(".brand-logo")?.setAttribute("data-loaded", "1");
+  };
+  const handleBrandAvatarError = (event: Event) => {
+    const img = event.currentTarget as HTMLImageElement | null;
+    const root = img?.closest(".brand-logo");
+    root?.removeAttribute("data-loaded");
+    img?.remove();
+  };
 
   return html`
     <div class="shell ${isChat ? "shell--chat" : ""} ${chatFocus ? "shell--chat-focus" : ""} ${state.settings.navCollapsed ? "shell--nav-collapsed" : ""} ${state.onboarding ? "shell--onboarding" : ""}">
@@ -126,11 +139,22 @@ export function renderApp(state: AppViewState) {
             title="${state.settings.navCollapsed ? "Expand sidebar" : "Collapse sidebar"}"
             aria-label="${state.settings.navCollapsed ? "Expand sidebar" : "Collapse sidebar"}"
           >
-            <span class="nav-collapse-toggle__icon">${icons.menu}</span>
+            <span class="nav-collapse-toggle__icon nav-collapse-toggle__icon--dots">
+              ${icons.moreHorizontal}
+            </span>
           </button>
           <div class="brand">
-            <div class="brand-logo">
-              <img src="https://mintcdn.com/clawhub/4rYvG-uuZrMK_URE/assets/pixel-lobster.svg?fit=max&auto=format&n=4rYvG-uuZrMK_URE&q=85&s=da2032e9eac3b5d9bfe7eb96ca6a8a26" alt="OpenClaw" />
+            <div class="brand-logo ${assistantAvatarUrl ? "brand-logo--image" : ""}">
+              <span class="brand-logo__initial">${assistantBadgeGlyph}</span>
+              ${assistantAvatarUrl
+                ? html`<img
+                    src=${assistantAvatarUrl}
+                    alt=""
+                    aria-hidden="true"
+                    @load=${handleBrandAvatarLoad}
+                    @error=${handleBrandAvatarError}
+                  />`
+                : nothing}
             </div>
             <div class="brand-text">
               <div class="brand-title">OPENCLAW</div>
